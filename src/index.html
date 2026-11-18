@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Laboratorio interactivo para aprender traslación, rotación y escalado con matrices homogéneas de 3×3.">
-  <title>GeoMatriz 2D</title>
+  <meta name="description" content="Laboratorio interactivo de transformaciones 2D y 3D: matrices homogéneas de 3×3 y 4×4, cámara, proyecciones e iluminación de Phong.">
+  <title>GeoMatriz Studio</title>
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -19,10 +19,21 @@
         <path d="M19 15 L30 9 L29 21 Z" fill="rgba(5,150,105,.18)" stroke="#059669" stroke-width="2" stroke-linejoin="round"/>
       </svg>
       <div>
-        <h1>GeoMatriz <span class="brand-tag">2D</span></h1>
+        <h1>GeoMatriz <span class="brand-tag">Studio</span></h1>
       </div>
     </div>
-    <nav class="app-actions" aria-label="Acciones">
+    <!-- Pestañas: cada laboratorio tiene su área de trabajo y sus botones (data-mode, ver shell.js). -->
+    <div class="mode-tabs" role="tablist" aria-label="Laboratorio">
+      <button type="button" role="tab" id="tab2d" data-mode-tab="2d" aria-controls="workspace2d" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 16l4-8 5 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Laboratorio 2D
+      </button>
+      <button type="button" role="tab" id="tab3d" data-mode-tab="3d" aria-controls="workspace3d" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12v9M12 12L4 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        Laboratorio 3D
+      </button>
+    </div>
+    <nav class="app-actions" aria-label="Acciones del laboratorio 2D" data-mode="2d">
       <button type="button" id="guideBtn" class="btn btn-ghost" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Guía</button>
       <button type="button" id="settingsBtn" class="btn btn-ghost" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Ajustes</button>
       <div class="export-wrap">
@@ -35,9 +46,20 @@
       </div>
       <button type="button" id="resetBtn" class="btn btn-danger" title="Borra la figura y las transformaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reiniciar todo</button>
     </nav>
+    <nav class="app-actions" aria-label="Acciones del laboratorio 3D" data-mode="3d" hidden>
+      <button type="button" id="guideBtn3d" class="btn btn-ghost" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Guía</button>
+      <div class="export-wrap">
+        <button type="button" id="exportBtn3d" class="btn btn-ghost" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Exportar</button>
+        <div id="exportMenu3d" class="export-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-export3d="escena"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="9.5" r="1.8" fill="currentColor"/><path d="M21 16l-5-5-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span><strong>Imagen de la escena</strong><small>PNG con los nombres de ejes y vértices</small></span></button>
+          <button type="button" role="menuitem" data-export3d="informe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4.3A1.5 1.5 0 0 1 6.5 2.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><strong>Informe completo</strong><small>PDF con matrices 4×4, cámara, luces y paso a paso</small></span></button>
+        </div>
+      </div>
+      <button type="button" id="resetBtn3d" class="btn btn-danger" title="Vuelve al cubo sin transformaciones y a la cámara inicial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reiniciar todo</button>
+    </nav>
   </header>
 
-  <main class="workspace">
+  <main class="workspace" id="workspace2d" role="tabpanel" aria-labelledby="tab2d" data-mode="2d">
     <!-- ============================== Arriba a la izquierda: figura y transformaciones ============================== -->
     <aside class="side side-left">
       <section class="panel panel-figure" aria-labelledby="figure-title">
@@ -205,6 +227,221 @@
     </section>
   </main>
 
+  <!-- ============================== Laboratorio 3D ============================== -->
+  <main class="workspace workspace-3d" id="workspace3d" role="tabpanel" aria-labelledby="tab3d" data-mode="3d" hidden>
+    <aside class="side side-left">
+      <section class="panel panel-object" aria-labelledby="object-title">
+        <header class="panel-head">
+          <span class="step" aria-hidden="true">1</span>
+          <div>
+            <h2 id="object-title">Objeto y malla</h2>
+            <p class="panel-sub">Elige un objeto 3D y qué partes de su malla quieres ver.</p>
+          </div>
+        </header>
+        <div class="field">
+          <label for="meshType">Objeto</label>
+          <select id="meshType"></select>
+        </div>
+        <p id="meshInfo" class="mesh-info"></p>
+
+        <h3 class="sub-heading">Mostrar</h3>
+        <div class="toggle-grid">
+          <label class="check"><input type="checkbox" data-view3d="faces"><span>Caras</span></label>
+          <label class="check"><input type="checkbox" data-view3d="edges"><span>Aristas</span></label>
+          <label class="check"><input type="checkbox" data-view3d="vertices"><span>Vértices</span></label>
+          <label class="check"><input type="checkbox" data-view3d="showOriginal"><span>Objeto original</span></label>
+          <label class="check"><input type="checkbox" data-view3d="axes"><span>Ejes X, Y, Z</span></label>
+          <label class="check"><input type="checkbox" data-view3d="grid"><span>Cuadrícula</span></label>
+        </div>
+        <div class="field">
+          <label for="normals3d">Normales (vectores perpendiculares)</label>
+          <select id="normals3d">
+            <option value="ninguna">No mostrar</option>
+            <option value="caras">De las caras (sombreado plano)</option>
+            <option value="vertices">De los vértices (sombreado suave)</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel panel-transforms" aria-labelledby="transforms3d-title">
+        <header class="panel-head">
+          <span class="step" aria-hidden="true">2</span>
+          <div>
+            <h2 id="transforms3d-title">Transformaciones 3D</h2>
+            <p class="panel-sub">Matrices de 4×4. Se aplican en orden, de arriba hacia abajo; usa ↑ ↓ para cambiarlo.</p>
+          </div>
+        </header>
+        <div class="add-buttons" role="group" aria-label="Agregar transformación 3D">
+          <button type="button" class="btn btn-t" data-add3d="T">+ Traslación</button>
+          <button type="button" class="btn btn-r" data-add3d="R">+ Rotación</button>
+          <button type="button" class="btn btn-s" data-add3d="S">+ Escalado</button>
+        </div>
+        <p id="transformLimit3d" class="field-message"></p>
+        <ol id="transformList3d" class="transform-list"></ol>
+        <label class="check compare-check"><input type="checkbox" id="compare3d"><span>Comparar con el orden inverso</span></label>
+        <div class="field">
+          <label for="examples3d">Cargar un ejemplo</label>
+          <select id="examples3d">
+            <option value="">Elegir…</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel panel-camera" aria-labelledby="camera-title">
+        <header class="panel-head">
+          <span class="step" aria-hidden="true">3</span>
+          <div>
+            <h2 id="camera-title">Cámara y proyección</h2>
+            <p class="panel-sub">Desde dónde se mira la escena y cómo se lleva a la pantalla.</p>
+          </div>
+        </header>
+        <fieldset class="segmented segmented-wide">
+          <legend>Proyección</legend>
+          <label class="segment" for="proj-persp"><input type="radio" name="projection3d" id="proj-persp" value="perspectiva"><span>Perspectiva</span></label>
+          <label class="segment" for="proj-ortho"><input type="radio" name="projection3d" id="proj-ortho" value="ortogonal"><span>Ortogonal</span></label>
+        </fieldset>
+        <div id="cameraLens"></div>
+        <div id="cameraEye"></div>
+        <div id="cameraTarget"></div>
+        <p class="hint">También puedes arrastrar en la escena para girar la cámara y usar la rueda para acercarte.</p>
+      </section>
+
+      <section class="panel panel-light" aria-labelledby="light-title">
+        <header class="panel-head">
+          <span class="step" aria-hidden="true">4</span>
+          <div>
+            <h2 id="light-title">Iluminación de Phong</h2>
+            <p class="panel-sub">I = ka·Ia + Σ [kd·Il·(N·L) + ks·Il·(R·V)ⁿ]</p>
+          </div>
+        </header>
+        <div class="field">
+          <label for="shading3d">Sombreado</label>
+          <select id="shading3d">
+            <option value="plano">Plano (un color por cara)</option>
+            <option value="gouraud">Gouraud (color en los vértices)</option>
+            <option value="phong">Phong (color en cada píxel)</option>
+          </select>
+        </div>
+        <h3 class="sub-heading">Luces</h3>
+        <div id="lightControls" class="light-list"></div>
+        <h3 class="sub-heading">Material</h3>
+        <div id="materialControls"></div>
+      </section>
+    </aside>
+
+    <section class="panel stage panel-stage" aria-label="Escena 3D">
+      <div class="stage-top">
+        <div class="tool-group">
+          <h2 class="group-title">Vistas rápidas</h2>
+          <div class="tool-bar" role="group" aria-label="Vistas rápidas">
+            <button type="button" class="tool-btn" data-preset="frente" title="Mirar desde el frente (eje +Z)">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="8" width="16" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+              <span>Frente</span>
+            </button>
+            <button type="button" class="tool-btn" data-preset="lado" title="Mirar desde el lado (eje +X)">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 8h10v16H11z M11 8l-4 3v16l4-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+              <span>Lado</span>
+            </button>
+            <button type="button" class="tool-btn" data-preset="arriba" title="Mirar desde arriba (eje +Y)">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 21v6M13 24l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Arriba</span>
+            </button>
+            <button type="button" class="tool-btn" data-preset="iso" title="Vista isométrica">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5l10 5.5v11L16 27 6 21.5v-11z M16 16l10-5.5M16 16v11M16 16L6 10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <span>Isométrica</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <h2 class="group-title">Proyección</h2>
+          <div class="tool-bar" role="group" aria-label="Proyección">
+            <button type="button" class="tool-btn" data-projection="perspectiva" aria-pressed="true" title="Lo lejano se ve más pequeño">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16l8-6v12z M12 10l16-5v22l-16-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <span>Perspectiva</span>
+            </button>
+            <button type="button" class="tool-btn" data-projection="ortogonal" aria-pressed="false" title="Rayos paralelos: el tamaño no cambia con la distancia">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24M4 16h24M4 23h24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="11" y="6" width="10" height="20" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <span>Ortogonal</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <h2 class="group-title">Zoom</h2>
+          <div class="zoom-group" role="group" aria-label="Zoom">
+            <button type="button" id="zoomOut3d" class="icon-btn" title="Alejar" aria-label="Alejar">−</button>
+            <button type="button" id="zoomIn3d" class="icon-btn" title="Acercar" aria-label="Acercar">+</button>
+            <button type="button" id="centerView3d" class="btn btn-light" title="Cámara inicial (doble clic en la escena)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Centrar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="tool-help"><strong>Escena:</strong> arrastra para girar la cámara · Shift + arrastrar (o botón derecho) para desplazarla · rueda para acercar · clic en un vértice para ver su cálculo.</p>
+
+      <div class="canvas-wrap canvas-wrap-3d" id="canvasWrap3d">
+        <canvas id="canvas3d" role="img" aria-label="Escena 3D con el objeto original y el transformado"></canvas>
+        <div id="labels3d" class="scene-labels" aria-hidden="true"></div>
+        <ul class="legend" id="legend3d" aria-label="Leyenda">
+          <li data-legend="original"><i class="swatch swatch-original3d"></i>Objeto original</li>
+          <li data-legend="result"><i class="swatch swatch-result3d"></i>Objeto transformado</li>
+          <li data-legend="normals"><i class="swatch swatch-normals"></i>Normales</li>
+          <li data-legend="compare"><i class="swatch swatch-compare"></i>Orden inverso</li>
+          <li data-legend="pivot"><i class="swatch swatch-pivot"></i>Pivote</li>
+          <li data-legend="light"><i class="swatch swatch-light"></i>Luz</li>
+        </ul>
+        <p id="webglError" class="canvas-empty webgl-error" hidden></p>
+        <p id="status3d" class="status-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="panel panel-results" aria-labelledby="results3d-title">
+      <header class="panel-head">
+        <span class="step" aria-hidden="true">5</span>
+        <div>
+          <h2 id="results3d-title">Resultados</h2>
+          <p class="panel-sub">Las matrices que calcula el programa, las coordenadas de cada vértice y el cálculo completo de uno de ellos.</p>
+        </div>
+      </header>
+      <div class="results-grid">
+        <article class="result-card" aria-labelledby="matrices3d-title">
+          <h3 id="matrices3d-title" class="result-title"><span class="result-icon" aria-hidden="true">[4×4]</span>Matrices</h3>
+          <p class="hint">Cada transformación es una matriz de 4×4. Al multiplicarlas se obtiene una sola matriz M que transforma todos los vértices.</p>
+          <div id="matrixList3d" class="matrix-list matrix-list-4"></div>
+          <div class="matrices-3d-grid">
+            <div id="composite3d" class="composite"></div>
+            <div id="cameraMatrices" class="composite"></div>
+          </div>
+        </article>
+
+        <article class="result-card" aria-labelledby="coords3d-title">
+          <h3 id="coords3d-title" class="result-title"><span class="result-icon" aria-hidden="true">(x,y,z)</span>Coordenadas</h3>
+          <p class="hint">Cada vértice se escribe con una cuarta coordenada igual a 1. Haz clic en una fila para ver su cálculo.</p>
+          <div class="table-wrap table-scroll">
+            <table class="coords coords-3d">
+              <thead>
+                <tr><th scope="col">Vértice</th><th scope="col">Original<small>(x, y, z, 1)</small></th><th scope="col">Transformado<small>(x′, y′, z′, 1)</small></th></tr>
+              </thead>
+              <tbody id="coordBody3d"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="result-card" aria-labelledby="explain3d-title">
+          <h3 id="explain3d-title" class="result-title"><span class="result-icon" aria-hidden="true">=</span>Paso a paso</h3>
+          <div class="field">
+            <label for="explainVertex3d">Vértice a explicar</label>
+            <select id="explainVertex3d"></select>
+          </div>
+          <div id="explanation3d" class="explanation"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
   <!-- ============================== Ventana: Guía ============================== -->
   <dialog id="guideDialog" class="dialog" aria-labelledby="guide-title">
     <div class="dialog-head">
@@ -245,6 +482,28 @@
     </div>
   </dialog>
 
+  <!-- ============================== Ventana: Guía del laboratorio 3D ============================== -->
+  <dialog id="guideDialog3d" class="dialog" aria-labelledby="guide3d-title">
+    <div class="dialog-head">
+      <h2 id="guide3d-title">Guía rápida · Laboratorio 3D</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <ol class="guide-steps">
+      <li><strong>Elige un objeto.</strong> En la sección 1 escoge cubo, pirámide, prisma, octaedro o esfera, y qué ver de su malla: caras, aristas, vértices y normales.</li>
+      <li><strong>Transfórmalo.</strong> En la sección 2 agrega traslaciones, rotaciones (eje X, Y o Z) y escalados. El objeto original queda en café, con líneas discontinuas.</li>
+      <li><strong>Mueve la cámara.</strong> Arrastra en la escena, usa las vistas rápidas o escribe la posición en la sección 3. Cambia entre perspectiva y proyección ortogonal.</li>
+      <li><strong>Ilumina.</strong> En la sección 4 enciende las luces ambiental, puntual y direccional, ajusta el material y compara el sombreado plano, de Gouraud y de Phong.</li>
+      <li><strong>Revisa los cálculos.</strong> En la sección 5 están las matrices 4×4, la matriz de normales, la cámara y el paso a paso de un vértice: transformación, normal, proyección y color de Phong.</li>
+    </ol>
+    <h3>Trucos</h3>
+    <ul class="guide-tips">
+      <li>Haz clic en un vértice de la escena, o en una fila de la tabla, para ver su cálculo.</li>
+      <li>El ejemplo «Escalado no uniforme y normales» muestra por qué las normales se transforman con (M⁻¹)ᵀ.</li>
+      <li>Con una escala negativa hay una reflexión: det(M) &lt; 0 y las caras cambian de orientación.</li>
+      <li>Doble clic en la escena: cámara inicial.</li>
+    </ul>
+  </dialog>
+
   <!-- Scripts clásicos (sin módulos ES) para que funcione con doble clic, sin servidor.
        Orden: matemática → escena → validación → renderizado → interfaz → arranque. -->
   <script src="js/math/matrix.js"></script>
@@ -259,5 +518,21 @@
   <script src="js/ui/canvas-input.js"></script>
   <script src="js/ui/export.js"></script>
   <script src="js/main.js"></script>
+  <!-- Laboratorio 3D. Three.js (copia local, sin internet) solo dibuja: las matrices,
+       la cámara y la iluminación son del núcleo propio (js/math). -->
+  <script src="lib/three.min.js"></script>
+  <script src="js/math/matrix4.js"></script>
+  <script src="js/math/transforms3d.js"></script>
+  <script src="js/math/camera.js"></script>
+  <script src="js/math/lighting.js"></script>
+  <script src="js/scene/meshes.js"></script>
+  <script src="js/scene/state3d.js"></script>
+  <script src="js/render/renderer3d.js"></script>
+  <script src="js/ui/panels3d.js"></script>
+  <script src="js/ui/controls3d.js"></script>
+  <script src="js/ui/viewport-input3d.js"></script>
+  <script src="js/ui/export3d.js"></script>
+  <script src="js/main3d.js"></script>
+  <script src="js/ui/shell.js"></script>
 </body>
 </html>

@@ -44,6 +44,17 @@
   <p id="env"></p>
   <canvas id="benchCanvas"></canvas>
 
+  <h2>Rendimiento 3D (CR04–CR05)</h2>
+  <p>Tiempo medio de 100 cuadros completos del laboratorio 3D (matriz M, vértices y normales transformados, matrices de la cámara y dibujo con WebGL e iluminación de Phong) en una vista de 800×600 con 10 transformaciones.</p>
+  <button type="button" id="bench3dBtn">Medir rendimiento 3D</button>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Objeto</th><th>Vértices</th><th>Tiempo medio (ms)</th><th>Equivalente (cuadros/s)</th></tr></thead>
+      <tbody id="bench3d"></tbody>
+    </table>
+  </div>
+  <canvas id="bench3dCanvas" width="800" height="600"></canvas>
+
   <!-- Mismos archivos que usa la aplicación: la lógica no depende de la interfaz. -->
   <script src="../src/js/math/matrix.js"></script>
   <script src="../src/js/math/transforms.js"></script>
@@ -59,6 +70,7 @@
   <script src="../src/js/scene/state3d.js"></script>
   <!-- Three.js solo se usa aquí como referencia para contrastar las matrices propias. -->
   <script src="../src/lib/three.min.js"></script>
+  <script src="../src/js/render/renderer3d.js"></script>
   <script src="math.test.js"></script>
   <script src="math3d.test.js"></script>
   <script>
@@ -104,6 +116,51 @@
           return '<tr><td><code>' + c[0] + '</code></td><td>' + c[1] + '</td><td>10</td><td>' + ms.toFixed(3) + '</td><td>' + Math.round(1000 / ms) + '</td></tr>';
         });
         document.getElementById('bench').innerHTML = rows.join('');
+        document.getElementById('env').textContent = 'Navegador: ' + navigator.userAgent;
+      });
+
+      // ---------------------------------------------------------- Rendimiento 3D
+      function bench3d(type) {
+        const renderer = Geo.Renderer3D.create(document.getElementById('bench3dCanvas'));
+        if (!renderer.ok) return null;
+        renderer.resize(800, 600, 1);
+        const st = Geo.State3D.initial();
+        const mesh = Geo.Meshes.create(type);
+        const transforms = [];
+        for (let i = 0; i < 10; i++) {
+          const kind = ['T', 'R', 'S'][i % 3];
+          transforms.push(Geo.State3D.makeTransform(kind, kind === 'T' ? { tx: 0.2, ty: 0.1, tz: -0.1 } : kind === 'R' ? { axis: 'xyz'[i % 3], angle: 12 } : { sx: 1.05, sy: 0.97, sz: 1.02 }));
+        }
+        const edges = Geo.Meshes.edges(mesh.faces);
+        const runs = 100;
+        const t0 = performance.now();
+        for (let r = 0; r < runs; r++) {
+          const c = Geo.Meshes.centroid(mesh.vertices);
+          const comp = Geo.Transforms3D.compose(transforms, c);
+          const N = Geo.Matrix4.normalMatrix(comp.matrix);
+          const tn = function (n) { return Geo.Vec3.normalize(Geo.Matrix4.applyMatrix3(N, n)); };
+          const fn = Geo.Meshes.faceNormals(mesh.vertices, mesh.faces);
+          const vn = Geo.Meshes.vertexNormals(mesh.vertices, mesh.faces, fn);
+          const camera = Object.assign({}, st.camera, { matrices: Geo.Camera.matrices(st.camera, 800 / 600) });
+          renderer.draw({
+            view: st.view, shading: 'phong', lights: st.lights, material: st.material, faces: mesh.faces, edges: edges,
+            original: { vertices: mesh.vertices },
+            result: { vertices: Geo.Matrix4.applyToPoints(comp.matrix, mesh.vertices), faceNormals: fn.map(tn), vertexNormals: vn.map(tn) },
+            flipped: false, compare: Geo.Matrix4.applyToPoints(Geo.Transforms3D.composeReversed(transforms, c).matrix, mesh.vertices),
+            pivots: [], camera: camera, selectedVertex: 0, showOriginal: true
+          });
+        }
+        return (performance.now() - t0) / runs;
+      }
+
+      document.getElementById('bench3dBtn').addEventListener('click', function () {
+        const rows = [['CR04', 'cubo'], ['CR05', 'esfera']].map(function (c) {
+          const ms = bench3d(c[1]);
+          const count = Geo.Meshes.create(c[1]).vertices.length;
+          if (ms === null) return '<tr><td><code>' + c[0] + '</code></td><td colspan="4">Este navegador no tiene WebGL.</td></tr>';
+          return '<tr><td><code>' + c[0] + '</code></td><td>' + Geo.Meshes.NAMES[c[1]] + '</td><td>' + count + '</td><td>' + ms.toFixed(3) + '</td><td>' + Math.round(1000 / ms) + '</td></tr>';
+        });
+        document.getElementById('bench3d').innerHTML = rows.join('');
         document.getElementById('env').textContent = 'Navegador: ' + navigator.userAgent;
       });
     })();

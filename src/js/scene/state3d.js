@@ -42,11 +42,11 @@
       transforms: [],
       camera: initialCamera(),
       lights: {
-        ambient: { on: true, color: '#ffffff', intensity: 0.6 },
-        point: { on: true, color: '#ffffff', intensity: 0.9, position: { x: 4, y: 6, z: 5 } },
+        ambient: { on: true, color: '#ffffff', intensity: 0.5 },
+        point: { on: true, color: '#ffffff', intensity: 1, position: { x: 2.5, y: 3.5, z: 3 } },
         directional: { on: false, color: '#ffffff', intensity: 0.6, direction: { x: -1, y: -2, z: -1 } }
       },
-      material: { color: '#0d9488', ka: 0.4, kd: 0.8, ks: 0.5, shininess: 32 },
+      material: { color: '#14b8a6', ka: 0.6, kd: 0.9, ks: 0.5, shininess: 32 },
       shading: 'phong',   // 'plano' | 'gouraud' | 'phong'
       view: {
         showOriginal: true,
@@ -62,7 +62,7 @@
     };
   }
 
-  /** Escenas de ejemplo para la clase. */
+  /** Escenas de ejemplo para la clase. «view» cambia opciones de la vista (si no, se usan las iniciales). */
   const EXAMPLES = {
     rotacionY: {
       title: 'Rotación de 45° alrededor del eje Y',
@@ -86,8 +86,8 @@
         return {
           meshType: 'prisma',
           transforms: [
-            makeTransform('T', { tx: 3, ty: 0, tz: 0 }),
-            makeTransform('R', { axis: 'x', angle: 90, pivot: { mode: 'centroide', x: 0, y: 0, z: 0 } })
+            makeTransform('R', { axis: 'x', angle: 90, pivot: { mode: 'centroide', x: 0, y: 0, z: 0 } }),
+            makeTransform('T', { tx: 3, ty: 0, tz: 0 })
           ],
           compare: false
         };
@@ -96,7 +96,10 @@
     normales: {
       title: 'Escalado no uniforme y normales',
       build: function () {
-        return { meshType: 'esfera', transforms: [makeTransform('S', { sx: 2, sy: 0.6, sz: 1 })], compare: false, normals: 'vertices' };
+        return {
+          meshType: 'esfera', transforms: [makeTransform('S', { sx: 2, sy: 0.6, sz: 1 })], compare: false,
+          view: { normals: 'vertices', vertices: false }
+        };
       }
     },
     reflexion: {

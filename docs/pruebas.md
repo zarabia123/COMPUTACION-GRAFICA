@@ -233,3 +233,38 @@ Las descargas se interceptaron durante la prueba para inspeccionar los archivos 
 | 6 | Al bajar a Resultados, el plano los tapaba | El plano tenía `position: sticky`, pensado para la distribución anterior en la que los resultados estaban al costado | Se quitó el posicionamiento fijo del plano |
 | 5 | El mensaje «Figura terminada» desaparecía | Al refrescar el editor de vértices se limpiaba la barra de estado después de escribir el mensaje | Se refresca primero el editor y luego se escribe el mensaje |
 | 4 | La conversión píxel ↔ plano tenía un desfase de 1 px | El tamaño del lienzo se medía en su contenedor, que incluye un borde de 1 px por lado, y además se redondeaba a píxeles enteros | Se mide el propio lienzo con `getBoundingClientRect()` y se conservan los decimales; solo el búfer interno se redondea | El zoom fijo de 40 px por unidad solo mostraba ±4 unidades en 375 px | Zoom automático según el tamaño del lienzo (al menos ±8 unidades); se desactiva si el usuario usa + o − |
+
+## Ejecución 14 — 18/11/2026 (GeoMatriz Studio: laboratorio 3D, Unidad 2)
+
+Entorno: Windows 11; pruebas automáticas y recorrido en el navegador integrado de la aplicación de escritorio (Chromium) y en Chrome sin ventana (SwiftShader) para las capturas y la apertura con `file://`.
+
+| ID | Caso | Resultado | Estado |
+|---|---|---|---|
+| — | Pruebas automáticas (`tests/test-runner.html`) | 81 de 81 aprobadas: 39 del 2D, 33 del núcleo 3D (C3D01–C3D33) y 9 de contraste con Three.js (C3T01–C3T09) | Aprobada |
+| CR04–CR05 | Rendimiento 3D (100 cuadros, 10 transformaciones, Phong) | Cubo (8 vértices): 0.588 ms · esfera (146 vértices): 1.139 ms (≥ 878 cuadros/s) | Aprobada |
+| CU80 | Abrir `src/index.html#3d` desde `file://` (doble clic) | La escena 3D se dibuja con WebGL; sin errores | Aprobada |
+| CU81 | Arrastrar en la escena / rueda / Shift + arrastrar | La cámara gira manteniendo la distancia; acerca; desplaza el objetivo. Los campos de la cámara se actualizan | Aprobada |
+| CU82 | Clic sobre el vértice G del cubo | Queda elegido en el paso a paso y resaltado en la escena y en la tabla | Aprobada |
+| CU83 | Botones Perspectiva / Ortogonal y vistas Frente, Lado, Arriba, Isométrica | Cambian la proyección y la cámara (vista de arriba a 89.9° de elevación) | Aprobada |
+| CU84 | Cámara en el mismo punto que el objetivo | Se rechaza: «La cámara y el objetivo no pueden estar en el mismo punto»; se conserva el último valor válido | Aprobada |
+| CU85 | Escala 0 en un escalado 3D | Se rechaza con el mensaje de det(M) = 0; con −1 se acepta, det(M) = −1 y las caras se dibujan con la orientación corregida | Aprobada |
+| CU86 | Ejemplo «El orden importa» | Rz(90°) y luego T(3, 0, 0): A = (−1, 0, −1) → A′ = (3, −1, −1), igual por pasos y con M; el orden inverso se dibuja en morado | Aprobada |
+| CU87 | Exportar imagen de la escena e informe | PNG con nombres de ejes y vértices; el informe incluye matrices 4×4, cámara, iluminación, coordenadas y paso a paso | Aprobada |
+| CU88 | Cambiar entre Laboratorio 2D y 3D | Cada laboratorio conserva su estado; el 2D sigue calculando igual (R(90°) del triángulo) | Aprobada |
+| CU02 | 1440, 1280 y 390 px | Sin desplazamiento horizontal; en el celular, la escena va primero | Aprobada |
+| — | Errores en la consola durante el recorrido | Ninguno | Aprobada |
+
+**Nota sobre CR03:** en el navegador integrado, el caso 2D de 100 vértices midió entre 7 y 12 ms (antes, 2.4 ms en Chrome). El código 2D no cambió; la diferencia es del navegador donde se midió.
+
+**Pendientes que requieren al equipo:** probar en el Lab. 05 y en una tableta real; prueba de usabilidad con compañeros (criterio de la propuesta).
+
+### Errores encontrados y corregidos durante el desarrollo del 3D
+
+| N.º | Error | Causa | Corrección |
+|---|---|---|---|
+| 13 | La prueba C3D29 fallaba | El valor esperado estaba mal calculado: con la luz a 45°, R·V también es cos 45°, no 0 | Se corrigió el valor esperado: especular = ks·(cos 45°)¹⁰ = 0.5/32 |
+| 14 | `three.min.js` mostraba un aviso en la consola al abrir el programa | La versión r159 avisa que su archivo «build» será retirado | Se quitó solo esa instrucción del archivo (documentado en el README) |
+| 15 | En pantallas de 1440 px la tabla de coordenadas 3D se cortaba | Tres columnas de resultados no dejaban espacio a la tabla de 4 coordenadas | Matrices a todo el ancho; coordenadas y paso a paso debajo |
+| 16 | El objeto se veía muy oscuro y la luz puntual quedaba fuera de la vista | Material y luces iniciales poco intensos; luz demasiado alta | Material más claro, ka = 0.6, kd = 0.9 y luz puntual en (2.5, 3.5, 3) |
+| 17 | En el celular, la escena 3D quedaba al final | Los paneles nuevos no tenían orden en la vista de una columna | Orden: escena, transformaciones, objeto, cámara, luces, resultados |
+| 18 | El ejemplo «Rotación respecto al centroide» confundía | Se trasladaba primero y luego se giraba respecto al centroide del objeto original | Ahora gira primero respecto al centroide y después se traslada |
