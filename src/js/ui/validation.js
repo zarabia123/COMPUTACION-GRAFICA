@@ -10,7 +10,13 @@
     traslacion: { min: -50, max: 50, message: 'La traslación debe estar entre −50 y 50.' },
     angulo:     { min: -360, max: 360, message: 'El ángulo debe estar entre −360° y 360°.' },
     escala:     { min: -10, max: 10, message: 'La escala debe estar entre −10 y 10.', nonZero: 0.01 },
-    coordenada: { min: -50, max: 50, message: 'Las coordenadas deben estar entre −50 y 50.' }
+    coordenada: { min: -50, max: 50, message: 'Las coordenadas deben estar entre −50 y 50.' },
+    // Laboratorio 3D: cámara, luces y material.
+    campoVision: { min: 10, max: 120, message: 'El campo de visión debe estar entre 10° y 120°.' },
+    tamanoVista: { min: 0.5, max: 50, message: 'El tamaño de la vista debe estar entre 0,5 y 50.' },
+    intensidad:  { min: 0, max: 3, message: 'La intensidad de la luz debe estar entre 0 y 3.' },
+    coeficiente: { min: 0, max: 1, message: 'Los coeficientes ka, kd y ks deben estar entre 0 y 1.' },
+    brillo:      { min: 1, max: 256, message: 'El brillo (n) debe estar entre 1 y 256.' }
   };
 
   /**

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pruebas · GeoMatriz 2D</title>
+  <title>Pruebas · GeoMatriz Studio</title>
   <style>
     body { margin: 0; padding: 20px; font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; background: #f8fafc; }
     h1 { margin: 0 0 6px; font-size: 1.4rem; }
@@ -22,8 +22,8 @@
   </style>
 </head>
 <body>
-  <h1>Pruebas del núcleo matemático</h1>
-  <p>Casos de docs/diseno.md, sección 6. Tolerancia: 1·10⁻⁹. Se ejecutan al abrir esta página.</p>
+  <h1>Pruebas del núcleo matemático (2D y 3D)</h1>
+  <p>Casos calculados a mano (2D: docs/diseno.md, sección 6; 3D: tests/math3d.test.js). Tolerancia: 1·10⁻⁹; en el contraste con Three.js (C3T), 1·10⁻⁶. Se ejecutan al abrir esta página.</p>
   <p id="summary" class="summary"></p>
   <div class="table-wrap">
     <table>
@@ -51,7 +51,16 @@
   <script src="../src/js/scene/state.js"></script>
   <script src="../src/js/ui/validation.js"></script>
   <script src="../src/js/render/renderer.js"></script>
+  <script src="../src/js/math/matrix4.js"></script>
+  <script src="../src/js/math/transforms3d.js"></script>
+  <script src="../src/js/math/camera.js"></script>
+  <script src="../src/js/math/lighting.js"></script>
+  <script src="../src/js/scene/meshes.js"></script>
+  <script src="../src/js/scene/state3d.js"></script>
+  <!-- Three.js solo se usa aquí como referencia para contrastar las matrices propias. -->
+  <script src="../src/lib/three.min.js"></script>
   <script src="math.test.js"></script>
+  <script src="math3d.test.js"></script>
   <script>
     (function () {
       const results = Geo.TestResults;
