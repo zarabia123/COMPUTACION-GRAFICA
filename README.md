@@ -113,9 +113,27 @@ Se usa la versión «build» de Three.js (un solo archivo, sin módulos ES) porq
 
 ## Video de demostración
 
-Video grabado; enlace: [por completar] (guion en `docs/entrega/5_Video_Guion.pdf`).
+- Unidad I (laboratorio 2D): video grabado; enlace: [por completar] (guion en `docs/entrega/5_Video_Guion.pdf`).
+- Unidad 2 (laboratorio 3D): enlace: [por completar] (guion en `docs/entrega_u2/4_Video_Guion.pdf`).
 
 ## Documentos de entrega
+
+### Unidad 2 — GeoMatriz Studio (laboratorio 3D)
+
+En `docs/entrega_u2/`, en PDF y en su versión editable (Word / PowerPoint):
+
+| N.º | Documento |
+|---|---|
+| 1 | `1_Informe_Final.pdf` — informe final del proyecto (2D y 3D) |
+| 2 | `2_Manual_Usuario.pdf` — uso del laboratorio 3D |
+| 3 | `3_Manual_Tecnico.pdf` — arquitectura, módulos, integración con Three.js y pruebas |
+| 4 | `4_Video_Guion.pdf` — guion para grabar el video |
+| 5 | `5_Presentacion.pptx` — diapositivas de la sustentación |
+| 6 | `6_Declaracion_IA.pdf` |
+
+El estado de cada ítem está en `docs/entrega_u2/LISTA_DE_COTEJO.md`.
+
+### Unidad I — GeoMatriz 2D
 
 En `docs/entrega/` están los documentos de la entrega, en PDF y en su versión editable (Word / PowerPoint):
 
