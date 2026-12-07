@@ -21,7 +21,9 @@ Proyecto de **Computación Gráfica** — Escuela Profesional de Ingeniería de 
 
 ## Cómo ejecutar
 
-No requiere instalación, servidor ni conexión a internet.
+**En línea (sin descargar nada):** https://zarabia123.github.io/COMPUTACION-GRAFICA/ (GitHub Pages; abre directamente el programa).
+
+**En la computadora:** no requiere instalación, servidor ni conexión a internet.
 
 1. Descarga o clona este repositorio: `git clone https://github.com/zarabia123/COMPUTACION-GRAFICA.git`
 2. Abre la carpeta `src/` y haz **doble clic en `index.html`**.
@@ -114,7 +116,7 @@ Se usa la versión «build» de Three.js (un solo archivo, sin módulos ES) porq
 ## Video de demostración
 
 - Unidad I (laboratorio 2D): video grabado; enlace: [por completar] (guion en `docs/entrega/5_Video_Guion.pdf`).
-- Unidad 2 (laboratorio 3D): enlace: [por completar] (guion en `docs/entrega_u2/4_Video_Guion.pdf`).
+- Unidad 2 (laboratorio 3D): enlace: [por completar] (guion en `docs/entrega_u2/5_Video_Guion.pdf`).
 
 ## Documentos de entrega
 
@@ -124,12 +126,15 @@ En `docs/entrega_u2/`, en PDF y en su versión editable (Word / PowerPoint):
 
 | N.º | Documento |
 |---|---|
-| 1 | `1_Informe_Final.pdf` — informe final del proyecto (2D y 3D) |
-| 2 | `2_Manual_Usuario.pdf` — uso del laboratorio 3D |
-| 3 | `3_Manual_Tecnico.pdf` — arquitectura, módulos, integración con Three.js y pruebas |
-| 4 | `4_Video_Guion.pdf` — guion para grabar el video |
-| 5 | `5_Presentacion.pptx` — diapositivas de la sustentación |
-| 6 | `6_Declaracion_IA.pdf` |
+| 1 | Código: carpeta `src/` (y la carpeta `1_Codigo` del paquete de entrega) |
+| 2 | `2_Informe_Final.pdf` — informe final del proyecto (2D y 3D) |
+| 3 | `3_Manual_Usuario.pdf` — uso del laboratorio 3D (y novedades del 2D) |
+| 4 | `4_Manual_Tecnico.pdf` — arquitectura, módulos, integración con Three.js y pruebas |
+| 5 | `5_Video_Guion.pdf` — guion para grabar el video |
+| 6 | `6_Presentacion.pptx` — diapositivas de la sustentación |
+| 7 | `7_Evidencias_RSU.pdf` — actividad RSU de la Unidad 2: ficha, fotos y formatos **en blanco** para completar con los datos de la institución educativa |
+| 8 | `8_Ficha_Proyecto.pdf` — Anexo A (para la firma del docente) |
+| 9 | `9_Declaracion_IA.pdf` |
 
 El estado de cada ítem está en `docs/entrega_u2/LISTA_DE_COTEJO.md`.
 
