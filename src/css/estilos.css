@@ -62,6 +62,7 @@
   --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 1px 3px rgba(17, 24, 39, .06);
   --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  --math: "Cambria Math", Cambria, "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
 }
 
 /* -------------------------------------------------------- 2. Base */
@@ -214,6 +215,161 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--sec-soft, var(--surface-2));
 }
 .panel-head h2 { font-size: 1.2rem; font-weight: 700; }
+/* Paneles plegables (js/ui/collapsible.js): flecha en el encabezado. */
+.panel-head.is-collapsible { cursor: pointer; user-select: none; }
+.panel-head.is-collapsible:hover h2 { color: var(--sec, var(--text)); }
+.panel-toggle {
+  flex: none;
+  margin-left: auto;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--sec, var(--muted));
+  cursor: pointer;
+  transition: background .15s;
+}
+.panel-toggle:hover { background: var(--surface-2); }
+.panel-toggle:focus-visible { outline: 3px solid var(--focus, #2563eb); outline-offset: 2px; }
+.panel-toggle svg { width: 18px; height: 18px; transition: transform .2s ease; }
+.panel.is-collapsed .panel-toggle svg { transform: rotate(-90deg); }
+.panel.is-collapsed .panel-head {
+  margin-bottom: -20px;
+  border-bottom-color: transparent;
+  border-radius: var(--radius);
+}
+@media (prefers-reduced-motion: reduce) { .panel-toggle svg { transition: none; } }
+
+/* Escritorio: la columna izquierda es una barra lateral de controles, como el menú
+   de una aplicación (js/ui/collapsible.js):
+   - arriba, su nombre y un botón para plegarla;
+   - cada sección es una fila con ícono, título y flecha (acordeón);
+   - plegada, solo quedan los íconos y el plano ocupa el espacio libre. */
+@media (min-width: 900px) {
+  .workspace { transition: grid-template-columns .25s ease; }
+  .side {
+    gap: 0;
+    padding: 0 0 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .side-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 12px 8px 20px;
+    background: var(--surface);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .side-head-title {
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .side-rail-toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .side-rail-toggle:hover { background: var(--surface-2); color: var(--ink); }
+  .side-rail-toggle:focus-visible { outline: 3px solid var(--focus, #2563eb); outline-offset: 2px; }
+  .side-rail-toggle svg { width: 20px; height: 20px; }
+
+  .side > .panel {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0 18px 16px;
+  }
+  .side > .panel.is-collapsed { padding-bottom: 0; }
+  .side > .panel:not(.is-collapsed) + .panel { margin-top: 4px; }
+  /* Fila de cada sección (como un elemento de menú). */
+  .side > .panel > .panel-head {
+    position: sticky;
+    top: 56px;
+    z-index: 2;
+    align-items: center;
+    margin: 2px -10px 12px;
+    padding: 8px 8px 8px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--sec-soft, var(--surface-2));
+  }
+  .side > .panel.is-collapsed > .panel-head { margin-bottom: 2px; background: transparent; }
+  .side > .panel.is-collapsed > .panel-head:hover { background: var(--surface-2); }
+  .side .panel-head h2 { font-size: 1rem; font-weight: 600; }
+  .side > .panel:not(.is-collapsed) .panel-head h2 { font-weight: 700; color: var(--ink); }
+  .side .panel.is-collapsed .panel-sub { display: none; }
+  /* Ícono de la sección: cuadro suave; relleno de color si la sección está abierta. */
+  .side .step.step-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--sec-soft, var(--surface-2));
+    color: var(--sec, var(--accent));
+    box-shadow: none;
+    transition: background .15s, color .15s, transform .15s;
+  }
+  .side .step.step-icon svg { width: 19px; height: 19px; }
+  .side > .panel:not(.is-collapsed) .step.step-icon { background: var(--sec, var(--accent)); color: #fff; }
+  .side .panel-toggle { width: 28px; height: 28px; border: 0; background: transparent; }
+  .side .panel-toggle:hover { background: rgba(17, 24, 39, .06); }
+
+  /* Barra plegada: solo íconos; el plano se agranda. */
+  .workspace.side-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
+  .side-collapsed .side { overflow: visible; }
+  .side-collapsed .side-head { justify-content: center; padding: 12px 0 10px; }
+  .side-collapsed .side-head-title { display: none; }
+  .side-collapsed .side > .panel { padding: 0 10px; margin-top: 0; }
+  .side-collapsed .side .panel-body { display: none; }
+  .side-collapsed .side > .panel > .panel-head {
+    position: relative;
+    top: auto;
+    justify-content: center;
+    margin: 2px 0;
+    padding: 6px 0;
+    background: transparent;
+  }
+  .side-collapsed .side > .panel > .panel-head:hover { background: var(--surface-2); }
+  .side-collapsed .side > .panel > .panel-head > div { display: none; }
+  .side-collapsed .side .step.step-icon { width: 40px; height: 40px; }
+  .side-collapsed .side > .panel > .panel-head:hover .step.step-icon { transform: scale(1.06); }
+  /* La flecha cubre toda la fila: se puede hacer clic o usar Tab + Enter. */
+  .side-collapsed .side .panel-toggle {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    border-radius: 12px;
+    background: transparent;
+  }
+  .side-collapsed .side .panel-toggle svg { display: none; }
+  .side-collapsed .side .panel-toggle:focus-visible { outline-offset: -2px; }
+  @media (prefers-reduced-motion: reduce) { .workspace { transition: none; } }
+}
+@media (max-width: 899px) { .side-head { display: none; } }
 .panel-sub { margin-top: 2px; color: var(--muted); font-size: .92rem; }
 .step {
   flex: none;
@@ -629,7 +785,8 @@ canvas.is-dragging { cursor: grabbing; }
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 20px;
-  align-items: start;
+  /* Tarjetas de la misma altura en cada fila: sin huecos debajo de las cortas. */
+  align-items: stretch;
 }
 .result-card {
   min-width: 0;
@@ -674,16 +831,15 @@ canvas.is-dragging { cursor: grabbing; }
 .matrix-card.type-R { border-left-color: var(--c-r); }
 .matrix-card.type-S { border-left-color: var(--c-s); }
 .matrix-card h3 { font-size: 1rem; }
-.matrix-label { margin: 2px 0 8px; font-family: var(--mono); font-size: .88rem; color: var(--muted); }
+.matrix-label { margin: 2px 0 8px; font-size: .86rem; color: var(--muted); }
 
 .matrix {
   position: relative;
   display: inline-grid;
   grid-template-columns: repeat(3, auto);
-  gap: 3px 18px;
-  padding: 8px 16px;
-  font-family: var(--mono);
-  font-size: 1rem;
+  gap: 4px 18px;
+  padding: 8px 14px;
+  font-size: 1.08rem;
   color: var(--ink);
 }
 .matrix::before, .matrix::after {
@@ -691,15 +847,15 @@ canvas.is-dragging { cursor: grabbing; }
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 8px;
-  border: 2px solid var(--ink-2);
+  width: 6px;
+  border: 1.5px solid var(--ink);
 }
 .matrix::before { left: 0; border-right: 0; }
 .matrix::after { right: 0; border-left: 0; }
 .matrix span { min-width: 3.4ch; text-align: right; }
 .matrix .m-translate { color: var(--c-t); font-weight: 700; }
 .matrix .m-fixed { color: var(--muted); }
-.matrix-total { font-size: 1.08rem; background: var(--accent-soft); border-radius: 4px; }
+.matrix-total { font-size: 1.14rem; background: var(--accent-soft); border-radius: 4px; }
 
 .composite { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-strong); }
 .composite h3 { font-size: 1.05rem; margin-bottom: 4px; }
@@ -777,6 +933,120 @@ tbody th { font-weight: 700; color: var(--ink-2); }
   font-family: var(--mono);
   font-size: .86rem;
   line-height: 1.7;
+}
+/* Notación matemática tipo LaTeX (js/ui/tex.js): fuente con serifas, variables
+   en cursiva y ecuaciones alineadas en el signo «=». */
+.tx, .tx-block, .tx-mateq, .matrix {
+  font-family: var(--math);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.tx { font-size: 1.06em; white-space: nowrap; }
+/* Corrección de cursiva: que la letra inclinada no choque con lo que sigue. */
+.tx i, .tx-block i, .tx-mateq i { font-style: italic; margin-right: .08em; }
+.tx sub, .tx-block sub, .tx-mateq sub { font-size: .72em; font-style: normal; margin-left: .04em; }
+.tx-align .tx-cont td { padding-top: 0; }
+.tx sup, .tx-block sup, .tx-mateq sup { font-size: .72em; }
+.tx-op { font-style: normal; }
+.tx-text { font-family: var(--font); font-size: .86em; color: var(--ink-2); }
+.tx-block {
+  margin: 8px 0 0;
+  padding: 12px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sec, var(--accent));
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.tx-align { width: auto; border-collapse: collapse; font-size: 1.08rem; line-height: 1.5; }
+.tx-align td { padding: 3px 0; border: 0; white-space: nowrap; font-family: inherit; vertical-align: middle; }
+.tx-align .tx-lhs { text-align: right; padding-right: 2px; }
+.tx-align .tx-rel { padding: 3px 10px; text-align: center; }
+.tx-align .tx-rhs { text-align: left; }
+.tx-align .tx-label {
+  padding-right: 18px;
+  font-family: var(--font);
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.tx-align .tx-note { min-width: 9em; padding-left: 16px; font-family: var(--font); font-size: .82rem; line-height: 1.3; color: var(--muted); white-space: normal; }
+.tx-align .tx-line { padding: 2px 0 6px; white-space: normal; }
+.tx-align .tx-gap td { height: 10px; padding: 0; }
+.tx-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0 2px;
+  vertical-align: middle;
+  text-align: center;
+  font-size: .86em;
+  line-height: 1.25;
+}
+.tx-num { padding: 0 3px 1px; border-bottom: 1px solid currentColor; }
+.tx-den { padding: 1px 3px 0; }
+.tx-mateq { display: flex; align-items: center; gap: 10px; margin: 4px 0; max-width: 100%; overflow-x: auto; }
+.tx-mateq > .tx { font-size: 1.12rem; }
+.tx-mateq .tx-rel { margin-left: 10px; }
+/* «Paso a paso» en secciones desplegables (Geo.Tex.steps): cerradas muestran
+   número, título y resultado en una línea; abiertas, el cálculo completo. */
+.x-intro { margin: 4px 0 12px; }
+.x-step {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.x-step > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  border-radius: var(--radius-sm);
+}
+.x-step > summary::-webkit-details-marker { display: none; }
+.x-step > summary:hover { background: var(--surface-2); }
+.x-step > summary:focus-visible { outline: 3px solid var(--focus, #2563eb); outline-offset: 2px; }
+.x-step[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.x-step-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sec-3-soft);
+  color: var(--sec-3);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.x-step-title { flex: none; font-weight: 700; }
+.x-step-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: .92rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.x-step-sum .color-chip { margin: 0; }
+.x-step-arrow { flex: none; width: 18px; height: 18px; color: var(--muted); transform: rotate(-90deg); transition: transform .2s ease; }
+.x-step[open] .x-step-arrow { transform: none; }
+.x-step-body { padding: 4px 14px 14px; }
+.x-step-body > .tx-block:first-child, .x-step-body > .steps:first-child { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .x-step-arrow { transition: none; } }
+@media (max-width: 600px) { .x-step-sum { display: none; } }
+
+/* La tabla de coordenadas acompaña al «Paso a paso» al bajar: sin huecos al lado. */
+@media (min-width: 900px) {
+  .workspace-3d .results-grid > .result-card[aria-labelledby="coords3d-title"] { position: sticky; top: 16px; align-self: start; }
 }
 .steps { display: grid; gap: 14px; margin: 0; padding-left: 22px; }
 .steps > li { min-width: 0; }
@@ -941,6 +1211,7 @@ tbody th { font-weight: 700; color: var(--ink-2); }
   .canvas-wrap { height: min(95vw, 540px); }
   .panel { padding: 16px; }
   .panel-head { margin: -16px -16px 16px; padding: 14px 16px; }
+  .panel.is-collapsed .panel-head { margin-bottom: -16px; }
   .app-bar { padding: 12px 14px; }
 }
 

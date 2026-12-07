@@ -405,7 +405,7 @@
       let pointsHTML = '';
       frame.original.forEach(function (_, i) {
         const box = document.createElement('div');
-        Geo.Explain.render(box, i, frame.original, frame.composition, frame.centroid);
+        Geo.Explain.render(box, i, frame.original, frame.composition, frame.centroid, { allOpen: true });
         pointsHTML += '<section class="point"><h3>Punto ' + Geo.Shapes.vertexName(i) + '</h3><div class="explanation">' + box.innerHTML + '</div></section>';
       });
 
@@ -421,7 +421,7 @@
 
       const shapeName = Geo.Shapes.NAMES[state.shape.type] || 'Figura';
       const html = '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
-        '<title>Informe GeoMatriz 2D — ' + esc(timestamp()) + '</title><style>' + REPORT_CSS + '</style></head><body>' +
+        '<title>Informe GeoMatriz 2D — ' + esc(timestamp()) + '</title><style>' + REPORT_CSS + '\n' + Geo.Tex.REPORT_CSS + '</style></head><body>' +
         '<div class="print-bar"><button onclick="window.print()">Guardar como PDF / Imprimir</button></div>' +
         '<header><div><h1>GeoMatriz 2D</h1><p>Informe de la transformación</p></div><p>' + esc(timestamp()) + '</p></header>' +
         '<h2>1. Plano cartesiano</h2><img class="plane" src="' + imgURL + '" alt="Plano con la figura original y la transformada">' +

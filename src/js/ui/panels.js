@@ -5,7 +5,8 @@
 (function (Geo) {
   'use strict';
 
-  const f = Geo.Matrix.formatNumber;
+  // Números con 2 decimales y signo menos tipográfico (ver tex.js).
+  const f = Geo.Tex.num;
 
   const TYPE_NAMES = { T: 'Traslación', R: 'Rotación', S: 'Escalado' };
 
@@ -15,19 +16,9 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /** HTML de una matriz 3×3 con corchetes. */
+  /** HTML de una matriz 3×3 con corchetes; se resalta la columna de traslación (tx, ty). */
   function matrixHTML(M, extraClass) {
-    let cells = '';
-    for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 3; j++) {
-        // Se resalta la columna de traslación (tx, ty) para fines didácticos.
-        const cls = j === 2 && i < 2 ? ' class="m-translate"' : (i === 2 ? ' class="m-fixed"' : '');
-        cells += '<span' + cls + '>' + f(M[i][j]) + '</span>';
-      }
-    }
-    return '<div class="matrix ' + (extraClass || '') + '" role="img" aria-label="Matriz ' +
-      esc(M.map(function (r) { return r.map(function (v) { return f(v); }).join(', '); }).join('; ')) +
-      '">' + cells + '</div>';
+    return Geo.Tex.matrix(M, { cls: extraClass, model: true });
   }
 
   /**
@@ -44,7 +35,7 @@
       listEl.innerHTML = steps.map(function (step, i) {
         const t = step.transform;
         return '<article class="matrix-card type-' + t.type + '">' +
-          '<h3>M<sub>' + (i + 1) + '</sub> · ' + TYPE_NAMES[t.type] + '</h3>' +
+          '<h3>' + Geo.Tex.inline(Geo.Tex.v('M', i + 1)) + ' · ' + TYPE_NAMES[t.type] + '</h3>' +
           '<p class="matrix-label">' + esc(Geo.Transforms.label(t, centroid)) + '</p>' +
           matrixHTML(step.matrix) +
           '</article>';
@@ -52,8 +43,8 @@
     }
 
     // Expresión del producto: M = Mn · … · M1 (la primera aplicada queda a la derecha).
-    const names = steps.map(function (_, i) { return 'M<sub>' + (i + 1) + '</sub>'; }).reverse();
-    const product = names.length ? names.join(' · ') : 'I';
+    const names = steps.map(function (_, i) { return '<i>M</i><sub>' + (i + 1) + '</sub>'; }).reverse();
+    const product = names.length ? names.join(' · ') : '<i>I</i>';
     const det = Geo.Matrix.determinant(composition.matrix);
 
     let detNote;
@@ -67,8 +58,7 @@
 
     compositeEl.innerHTML =
       '<h3>Matriz compuesta</h3>' +
-      '<p class="product">M = ' + product + '</p>' +
-      matrixHTML(composition.matrix, 'matrix-total') +
+      Geo.Tex.matrixEq('<i>M</i> = ' + product, composition.matrix, { cls: 'matrix-total', model: true }) +
       '<p class="det"><strong>det(M) = ' + f(det) + '</strong> · ' + esc(detNote) + '</p>' +
       (steps.length > 1
         ? '<p class="hint">La transformación aplicada primero (M<sub>1</sub>) queda a la <strong>derecha</strong> del producto, ' +

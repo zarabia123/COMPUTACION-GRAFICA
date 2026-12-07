@@ -151,7 +151,7 @@
       const body = document.createElement('tbody');
       Geo.Panels3D.renderCoordinates(body, frame);
       const explanation = document.createElement('div');
-      Geo.Panels3D.renderExplanation(explanation, frame);
+      Geo.Panels3D.renderExplanation(explanation, frame, { allOpen: true });
 
       const transforms = frame.composition.steps.length
         ? '<ol>' + frame.composition.steps.map(function (s) {
@@ -172,7 +172,7 @@
         '. Sombreado: ' + { plano: 'plano', gouraud: 'de Gouraud', phong: 'de Phong' }[state.shading] + '.</p>';
 
       const html = '<!doctype html><html lang="es"><head><meta charset="utf-8">' +
-        '<title>Informe GeoMatriz Studio 3D — ' + esc(timestamp()) + '</title><style>' + REPORT_CSS + '</style></head><body>' +
+        '<title>Informe GeoMatriz Studio 3D — ' + esc(timestamp()) + '</title><style>' + REPORT_CSS + '\n' + Geo.Tex.REPORT_CSS + '</style></head><body>' +
         '<div class="print-bar"><button onclick="window.print()">Guardar como PDF / Imprimir</button></div>' +
         '<header><div><h1>GeoMatriz Studio · 3D</h1><p>Informe de la transformación</p></div><p>' + esc(timestamp()) + '</p></header>' +
         '<h2>1. Escena</h2><img class="scene" src="' + img.canvas.toDataURL('image/png') + '" alt="Escena 3D con el objeto original y el transformado">' +
